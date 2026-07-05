@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>ایران گیم - شوتر</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            direction: rtl;
+            overflow: hidden;
+            touch-action: none;
+        }
+        #app {
+            width: 800px;
+            height: 600px;
+            background: #2d1b0e;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            position: relative;
+            overflow: hidden;
+            border: 3px solid #f5c842;
+            touch-action: none;
+        }
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .page.active {
+            display: flex;
+        }
+
+        /* ===== MENU ===== */
+        #menu {
+            background: linear-gradient(145deg, #1e3a2b, #2a5a3a);
+            gap: 15px;
+        }
+        #menu h1 {
+            font-size: 70px;
+            color: #f5c842;
+            text-shadow: 0 4px 0 #8b6b2a, 0 8px 20px rgba(0, 0, 0, 0.5);
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            font-weight: 900;
+        }
+        #menu h1 span {
+            color: #fff;
+            text-shadow: 0 4px 0 #555;
+        }
+        .menu-btn {
+            width: 250px;
+            padding: 16px 0;
+            margin: 4px 0;
+            background: linear-gradient(180deg, #f5c842, #dba32b);
+            border: none;
+            border-radius: 50px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #1e3a2b;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #8b6b2a;
+            transition: 0.08s linear;
+            letter-spacing: 1px;
+        }
+        .menu-btn:active {
+            transform: translateY(6px);
+            box-shadow: none;
+        }
+        .menu-btn:hover {
+            background: #ffd966;
+        }
+        .stat-line {
+            color: #f5c842;
+            font-size: 18px;
+            margin-top: 15px;
+            background: rgba(0,0,0,0.3);
+            padding: 10px 25px;
+            border-radius: 30px;
+            border: 1px solid #f5c842;
+        }
+        .theme-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .theme-btn {
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: 2px solid #f5c842;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .theme-btn:hover {
+            background: #f5c842;
+            color: #1a1a2e;
+        }
+        .theme-btn:active {
+            transform: scale(0.9);
+        }
+
+        /* ===== CHAR SELECT ===== */
+        #charSelect {
+            background: linear-gradient(145deg, #1e3a2b, #2a5a3a);
+            gap: 10px;
+            padding: 20px;
+            justify-content: center;
+        }
+        #charSelect h2 {
+            color: #f5c842;
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 0 3px 0 #6b4f1a;
+        }
+        .char-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 90%;
+            max-width: 500px;
+        }
+        .char-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(4px);
+            border: 2px solid #f5c842;
+            border-radius: 20px;
+            padding: 18px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #fff;
+        }
+        .char-card:hover {
+            transform: scale(1.04);
+            background: rgba(255, 215, 0, 0.2);
+        }
+        .char-card .emoji {
+            font-size: 58px;
+            display: block;
+        }
+        .char-card .name {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 6px 0 2px;
+        }
+        .char-card .price {
+            font-size: 15px;
+            color: #f5c842;
+        }
+        .back-btn {
+            margin-top: 20px;
+            padding: 12px 50px;
+            background: #8b6b2a;
+            color: #fff;
+            border: none;
+            border-radius: 40px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #4d3a16;
+            transition: 0.08s linear;
+        }
+        .back-btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        /* ===== GAME ===== */
+        #game {
+            background: #4a8f5c;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        #hungerBarWrap {
+            width: 100%;
+            height: 32px;
+            background: #2d1b0ecc;
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            gap: 6px;
+            z-index: 100;
+            flex-shrink: 0;
+            border-bottom: 2px solid #f5c842;
+            position: relative;
+            flex-wrap: nowrap;
+        }
+        #hungerBarWrap span {
+            color: #fff;
+            font-weight: bold;
+            font-size: 13px;
+            min-width: 40px;
+            white-space: nowrap;
+        }
+        #hungerBar {
+            flex: 1;
+            height: 14px;
+            background: #3d2a1a;
+            border-radius: 30px;
+            overflow: hidden;
+            border: 1px solid #f5c842;
+            min-width: 40px;
+        }
+        #hungerFill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #e74c3c, #f1c40f, #2ecc71);
+            border-radius: 30px;
+            transition: width 0.3s;
+        }
+        #coinDisplay {
+            color: #f5c842;
+            font-size: 15px;
+            font-weight: bold;
+            min-width: 60px;
+            text-align: left;
+            white-space: nowrap;
+        }
+        #levelDisplay {
+            color: #fff;
+            font-size: 13px;
+            font-weight: bold;
+            min-width: 45px;
+            text-align: center;
+            background: rgba(255,215,0,0.2);
+            padding: 1px 8px;
+            border-radius: 20px;
+            border: 1px solid #f5c842;
+            white-space: nowrap;
+        }
+        #hpDisplay {
+            color: #ff6b6b;
+            font-size: 13px;
+            font-weight: bold;
+            min-width: 50px;
+            text-align: center;
+            background: rgba(0,0,0,0.4);
+            padding: 1px 8px;
+            border-radius: 20px;
+            border: 1px solid #ff6b6b;
+            white-space: nowrap;
+        }
+        #gunStatus {
+            color: #ff6b6b;
+            font-size: 13px;
+            font-weight: bold;
+            min-width: 55px;
+            text-align: center;
+            background: rgba(0,0,0,0.4);
+            padding: 1px 8px;
+            border-radius: 20px;
+            border: 1px solid #ff6b6b;
+            white-space: nowrap;
+        }
+        #gunStatus.active {
+            color: #51cf66;
+            border-color: #51cf66;
+        }
+
+        #gameField {
+            flex: 1;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            background: #3d8b4a;
+        }
+        #world {
+            position: absolute;
+            width: 300%;
+            height: 300%;
+            top: -100%;
+            left: -100%;
+            background: #3d8b4a;
+            background-image:
+                radial-gradient(circle at 10% 20%, #4caF50 3px, transparent 3px),
+                radial-gradient(circle at 30% 60%, #4caF50 3px, transparent 3px),
+                radial-gradient(circle at 50% 10%, #4caF50 3px, transparent 3px),
+                radial-gradient(circle at 70% 80%, #4caF50 3px, transparent 3px),
+                radial-gradient(circle at 90% 30%, #4caF50 3px, transparent 3px),
+                radial-gradient(circle at 15% 90%, #4caF50 3px, transparent 3px),
+                radial-gradient(circle at 85% 50%, #4caF50 3px, transparent 3px),
+                radial-gradient(circle at 45% 40%, #4caF50 3px, transparent 3px),
+                radial-gradient(circle at 60% 70%, #4caF50 3px, transparent 3px),
+                radial-gradient(circle at 5% 50%, #4caF50 3px, transparent 3px);
+            background-size: 80px 80px;
+            transition: background 0.5s;
+        }
+        #world::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background-image:
+                radial-gradient(circle at 20% 30%, #5cb85c 6px, transparent 6px),
+                radial-gradient(circle at 70% 80%, #5cb85c 6px, transparent 6px),
+                radial-gradient(circle at 40% 60%, #5cb85c 6px, transparent 6px);
+            background-size: 150px 150px;
+            opacity: 0.3;
+            animation: swayGrass 8s ease-in-out infinite alternate;
+        }
+        @keyframes swayGrass {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-10px, -5px) rotate(2deg); }
+        }
+
+        #character {
+            position: absolute;
+            width: 60px;
+            height: 70px;
+            font-size: 60px;
+            line-height: 70px;
+            text-align: center;
+            pointer-events: none;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+            z-index: 50;
+            transition: none;
+        }
+        #character.emoji-char {
+            font-size: 60px;
+            line-height: 70px;
+            background: none;
+            border: none;
+        }
+        #gunIcon {
+            position: absolute;
+            font-size: 32px;
+            z-index: 51;
+            pointer-events: none;
+            display: none;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+        }
+
+        .interactable {
+            position: absolute;
+            z-index: 10;
+            font-size: 42px;
+            cursor: pointer;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+            transition: 0.2s;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            padding: 4px 10px;
+            text-align: center;
+            line-height: 1.4;
+        }
+        .interactable:hover {
+            transform: scale(1.1);
+        }
+        .interactable .label {
+            font-size: 14px;
+            color: #fff;
+            background: #1a1a2ecc;
+            padding: 2px 12px;
+            border-radius: 30px;
+            display: block;
+            margin-top: 4px;
+            white-space: nowrap;
+        }
+        .interactable.supermarket {
+            background: #2d6da8cc;
+            border: 2px solid #f5c842;
+            border-radius: 16px;
+            padding: 8px 14px;
+        }
+        .interactable.supermarket .items {
+            display: flex;
+            gap: 6px;
+            margin-top: 4px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .interactable.supermarket .items button {
+            background: #f5c842;
+            border: none;
+            border-radius: 20px;
+            padding: 2px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #1a1a2e;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .interactable.supermarket .items button:active {
+            transform: scale(0.9);
+        }
+        .interactable.supermarket .items button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .interactable.enemy {
+            background: rgba(255,0,0,0.2);
+            border: 2px solid #ff4444;
+            font-size: 48px;
+        }
+        .interactable.boss {
+            background: rgba(255,0,0,0.4);
+            border: 3px solid #ff0000;
+            animation: bossPulse 0.8s ease-in-out infinite;
+            font-size: 56px;
+            box-shadow: 0 0 30px rgba(255,0,0,0.3);
+        }
+        @keyframes bossPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.08) rotate(2deg); }
+        }
+        .interactable .hp {
+            font-size: 14px;
+            color: #fff;
+            background: rgba(0,0,0,0.7);
+            padding: 0 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 2px;
+        }
+
+        .bullet {
+            position: absolute;
+            z-index: 20;
+            font-size: 20px;
+            pointer-events: none;
+            filter: drop-shadow(0 0 10px rgba(255,255,0,0.8));
+        }
+        .enemy-bullet {
+            position: absolute;
+            z-index: 15;
+            font-size: 18px;
+            pointer-events: none;
+            filter: drop-shadow(0 0 10px rgba(255,0,0,0.8));
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            padding: 10px 14px;
+            border-radius: 60px;
+            border: 2px solid #f5c842;
+            display: grid;
+            grid-template-columns: 55px 55px 55px;
+            grid-template-rows: 55px 55px;
+            gap: 5px;
+            place-items: center;
+            touch-action: none;
+        }
+        .ctrl-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 28px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 14px;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.08s linear;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 0 0 12px #f5c84266;
+            backdrop-filter: blur(4px);
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .ctrl-btn:active {
+            transform: scale(0.85);
+            background: #f5c842;
+            color: #1a1a2e;
+            border-color: #f5c842;
+        }
+        .ctrl-btn.jump {
+            background: #f5c842;
+            color: #1a1a2e;
+            border-color: #f5c842;
+            box-shadow: 0 3px 0 #8b6b2a;
+            font-weight: bold;
+            font-size: 28px;
+        }
+        .ctrl-btn.jump:active {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+        .btn-up {
+            grid-column: 2;
+            grid-row: 1;
+        }
+        .btn-left {
+            grid-column: 1;
+            grid-row: 2;
+        }
+        .btn-down {
+            grid-column: 2;
+            grid-row: 2;
+        }
+        .btn-right {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        #shootBtn {
+            position: absolute;
+            bottom: 100px;
+            right: 15px;
+            z-index: 100;
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: #ff4444;
+            border: 3px solid #ff0000;
+            color: #fff;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(255,0,0,0.3);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #shootBtn:active {
+            transform: scale(0.9);
+        }
+
+        #toast {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a2eee;
+            color: #fff;
+            padding: 6px 20px;
+            border-radius: 40px;
+            font-size: 16px;
+            z-index: 200;
+            border: 2px solid #f5c842;
+            opacity: 0;
+            transition: 0.3s;
+            pointer-events: none;
+            text-align: center;
+            max-width: 85%;
+            white-space: nowrap;
+        }
+        #toast.show {
+            opacity: 1;
+            top: 65px;
+        }
+
+        @media (max-width: 820px) {
+            #app {
+                width: 100vw;
+                height: 100vh;
+                border-radius: 0;
+                border: none;
+            }
+            #menu h1 {
+                font-size: 42px;
+            }
+            .char-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .char-card .emoji {
+                font-size: 36px;
+            }
+            #controls {
+                padding: 8px 10px;
+                gap: 4px;
+                grid-template-columns: 48px 48px 48px;
+                grid-template-rows: 48px 48px;
+                border-radius: 40px;
+                bottom: 10px;
+            }
+            .ctrl-btn {
+                width: 44px;
+                height: 44px;
+                font-size: 22px;
+                border-radius: 12px;
+            }
+            .ctrl-btn.jump {
+                font-size: 22px;
+            }
+            .stat-line {
+                font-size: 13px;
+                padding: 6px 14px;
+            }
+            .theme-btn {
+                font-size: 13px;
+                padding: 5px 12px;
+            }
+            #shootBtn {
+                width: 55px;
+                height: 55px;
+                font-size: 22px;
+                bottom: 85px;
+                right: 10px;
+            }
+            #hungerBarWrap span {
+                font-size: 11px;
+                min-width: 30px;
+            }
+            #coinDisplay {
+                font-size: 13px;
+                min-width: 50px;
+            }
+            #levelDisplay, #hpDisplay, #gunStatus {
+                font-size: 11px;
+                min-width: 35px;
+                padding: 1px 5px;
+            }
+            #toast {
+                font-size: 14px;
+                padding: 5px 16px;
+                top: 50px;
+            }
+            #toast.show {
+                top: 55px;
+            }
+        }
+        @media (max-width: 480px) {
+            #controls {
+                padding: 6px 8px;
+                gap: 3px;
+                grid-template-columns: 42px 42px 42px;
+                grid-template-rows: 42px 42px;
+                border-radius: 30px;
+                bottom: 8px;
+            }
+            .ctrl-btn {
+                width: 38px;
+                height: 38px;
+                font-size: 18px;
+                border-radius: 10px;
+            }
+            .ctrl-btn.jump {
+                font-size: 18px;
+            }
+            #shootBtn {
+                width: 48px;
+                height: 48px;
+                font-size: 20px;
+                bottom: 70px;
+                right: 8px;
+            }
+            #hungerBarWrap {
+                height: 28px;
+                padding: 0 6px;
+                gap: 4px;
+            }
+            #hungerBarWrap span {
+                font-size: 10px;
+                min-width: 25px;
+            }
+            #coinDisplay {
+                font-size: 11px;
+                min-width: 40px;
+            }
+            #levelDisplay, #hpDisplay, #gunStatus {
+                font-size: 10px;
+                min-width: 30px;
+                padding: 1px 4px;
+            }
+            #character {
+                font-size: 48px;
+                width: 48px;
+                height: 56px;
+                line-height: 56px;
+            }
+            #character.emoji-char {
+                font-size: 48px;
+                line-height: 56px;
+            }
+            .interactable {
+                font-size: 32px;
+                padding: 2px 8px;
+            }
+            .interactable .label {
+                font-size: 11px;
+                padding: 1px 8px;
+            }
+            #toast {
+                font-size: 12px;
+                padding: 4px 12px;
+                top: 40px;
+            }
+            #toast.show {
+                top: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <!-- MENU -->
+        <div id="menu" class="page active">
+            <h1>ایران <span>گیم</span></h1>
+            <button class="menu-btn" onclick="showPage('game')">▶️ شروع بازی</button>
+            <button class="menu-btn" onclick="showPage('charSelect')">👤 انتخاب کاراکتر</button>
+            
+            <div class="theme-btns">
+                <button class="theme-btn" onclick="changeTheme('forest')">🌳 جنگل</button>
+                <button class="theme-btn" onclick="changeTheme('desert')">🏜️ بیابان</button>
+                <button class="theme-btn" onclick="changeTheme('night')">🌙 شب</button>
+            </div>
+            
+            <div class="stat-line">
+                🏆 بازی‌ها: <span id="statGames">0</span> &nbsp;|&nbsp; 💰 کل سکه: <span id="statCoins">0</span>
+            </div>
+        </div>
+
+        <!-- CHAR SELECT -->
+        <div id="charSelect" class="page">
+            <h2>انتخاب کاراکتر</h2>
+            <div class="char-grid">
+                <div class="char-card" data-char="دختر کوچولو" data-emoji="👧" data-price="0" onclick="selectChar(this)">
+                    <span class="emoji">👧</span>
+                    <div class="name">دختر کوچولو</div>
+                    <div class="price">رایگان</div>
+                </div>
+                <div class="char-card" data-char="پسر کوچولو" data-emoji="👦" data-price="0" onclick="selectChar(this)">
+                    <span class="emoji">👦</span>
+                    <div class="name">پسر کوچولو</div>
+                    <div class="price">رایگان</div>
+                </div>
+                <div class="char-card" data-char="باب اسفنجی" data-emoji="🧽" data-price="400" onclick="selectChar(this)">
+                    <span class="emoji">🧽</span>
+                    <div class="name">باب اسفنجی</div>
+                    <div class="price">۴۰۰ سکه</div>
+                </div>
+                <div class="char-card" data-char="طوطی" data-emoji="🦜" data-price="7000" onclick="selectChar(this)">
+                    <span class="emoji">🦜</span>
+                    <div class="name">طوطی</div>
+                    <div class="price">۷۰۰۰ سکه</div>
+                </div>
+            </div>
+            <button class="back-btn" onclick="showPage('menu')">🔙 بازگشت به منو</button>
+        </div>
+
+        <!-- GAME -->
+        <div id="game" class="page">
+            <div id="hungerBarWrap">
+                <span>🍽️</span>
+                <div id="hungerBar">
+                    <div id="hungerFill" style="width:100%"></div>
+                </div>
+                <span id="hpDisplay">❤️ 20</span>
+                <span id="levelDisplay">📊 1</span>
+                <span id="coinDisplay">🪙 0</span>
+                <span id="gunStatus">🔫 ندارم</span>
+            </div>
+
+            <div id="gameField">
+                <div id="world">
+                    <div id="character" class="emoji-char">👧</div>
+                    <div id="gunIcon">🔫</div>
+                </div>
+                <div id="toast"></div>
+            </div>
+
+            <div id="controls">
+                <button class="ctrl-btn btn-up jump" id="jumpBtn">⏫️</button>
+                <button class="ctrl-btn btn-left" id="moveLeft">⬅️</button>
+                <button class="ctrl-btn btn-down" id="moveDown">⬇️</button>
+                <button class="ctrl-btn btn-right" id="moveRight">➡️</button>
+            </div>
+            <button id="shootBtn">🔫</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  داده‌های بازی
+        // ============================================================
+        const GAME = {
+            hunger: 100,
+            coins: 0,
+            selectedChar: '👧',
+            charName: 'دختر کوچولو',
+            isDead: false,
+            speed: 3,
+            baseSpeed: 3,
+            isJumping: false,
+            hungerTimer: null,
+            chestTimer: null,
+            marketTimer: null,
+            enemyTimer: null,
+            bossTimer1: null,
+            bossTimer2: null,
+            bossTimer3: null,
+            moveInterval: null,
+            gameRunning: false,
+            chestCooldown: false,
+            marketCooldown: false,
+            level: 1,
+            levelThreshold: 100,
+            totalCoinsEarned: 0,
+            gamesPlayed: 0,
+            hasGun: false,
+            hp: 20,
+            maxHp: 20,
+            // موقعیت کاراکتر در مپ (درصدی)
+            charX: 50,
+            charY: 50,
+            // موقعیت دوربین
+            cameraX: 0,
+            cameraY: 0,
+            enemies: [],
+            bosses: [],
+            bullets: [],
+            enemyBullets: [],
+            spawnTimer: null,
+            animFrame: null,
+        };
+
+        const $ = id => document.getElementById(id);
+        const character = $('character');
+        const world = $('world');
+        const gameField = $('gameField');
+        const hungerFill = $('hungerFill');
+        const coinDisplay = $('coinDisplay');
+        const levelDisplay = $('levelDisplay');
+        const hpDisplay = $('hpDisplay');
+        const gunStatus = $('gunStatus');
+        const gunIcon = $('gunIcon');
+        const toast = $('toast');
+        const shootBtn = $('shootBtn');
+
+        // ============================================================
+        //  ذخیره‌سازی
+        // ============================================================
+        function loadGame() {
+            const savedCoins = localStorage.getItem('iranGame_coins');
+            const savedChar = localStorage.getItem('iranGame_char');
+            const savedName = localStorage.getItem('iranGame_name');
+            const savedLevel = localStorage.getItem('iranGame_level');
+            const savedTotal = localStorage.getItem('iranGame_totalCoins');
+            const savedGames = localStorage.getItem('iranGame_games');
+            const savedTheme = localStorage.getItem('iranGame_theme');
+            const savedGun = localStorage.getItem('iranGame_gun');
+            const savedHp = localStorage.getItem('iranGame_hp');
+            
+            if (savedCoins) GAME.coins = parseInt(savedCoins);
+            if (savedChar) {
+                GAME.selectedChar = savedChar;
+                GAME.charName = savedName || 'کاراکتر';
+                character.textContent = savedChar;
+            }
+            if (savedLevel) GAME.level = parseInt(savedLevel);
+            if (savedTotal) GAME.totalCoinsEarned = parseInt(savedTotal);
+            if (savedGames) GAME.gamesPlayed = parseInt(savedGames);
+            if (savedTheme) changeTheme(savedTheme);
+            if (savedGun === 'true') {
+                GAME.hasGun = true;
+                updateGunStatus();
+            }
+            if (savedHp) GAME.hp = parseInt(savedHp);
+            
+            updateCoinDisplay();
+            updateLevelDisplay();
+            updateHpDisplay();
+            updateStats();
+        }
+
+        function saveGame() {
+            localStorage.setItem('iranGame_coins', GAME.coins);
+            localStorage.setItem('iranGame_char', GAME.selectedChar);
+            localStorage.setItem('iranGame_name', GAME.charName);
+            localStorage.setItem('iranGame_level', GAME.level);
+            localStorage.setItem('iranGame_totalCoins', GAME.totalCoinsEarned);
+            localStorage.setItem('iranGame_games', GAME.gamesPlayed);
+            localStorage.setItem('iranGame_gun', GAME.hasGun);
+            localStorage.setItem('iranGame_hp', GAME.hp);
+        }
+
+        function updateStats() {
+            $('statGames').textContent = GAME.gamesPlayed;
+            $('statCoins').textContent = GAME.totalCoinsEarned;
+        }
+
+        // ============================================================
+        //  صفحه‌گردانی
+        // ============================================================
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const target = $(id);
+            if (target) target.classList.add('active');
+            if (id === 'game') {
+                if (!GAME.gameRunning) startGame();
+                updateStats();
+            } else {
+                if (GAME.gameRunning) stopGame();
+                if (id === 'menu') updateStats();
+            }
+        }
+
+        // ============================================================
+        //  تغییر تم
+        // ============================================================
+        function changeTheme(theme) {
+            const worldEl = document.getElementById('world');
+            const hungerBarWrap = document.getElementById('hungerBarWrap');
+            const themes = {
+                forest: { bg: '#3d8b4a', bar: '#2d1b0ecc' },
+                desert: { bg: '#c2a366', bar: '#5a3e1bcc' },
+                night: { bg: '#1a1a3e', bar: '#0a0a1ecc' }
+            };
+            const t = themes[theme];
+            if (worldEl) worldEl.style.background = t.bg;
+            if (hungerBarWrap) hungerBarWrap.style.background = t.bar;
+            localStorage.setItem('iranGame_theme', theme);
+        }
+
+        // ============================================================
+        //  انتخاب کاراکتر
+        // ============================================================
+        function selectChar(el) {
+            const name = el.dataset.char;
+            const emoji = el.dataset.emoji;
+            const price = parseInt(el.dataset.price);
+            
+            if (price > GAME.coins) {
+                showToast(`سکه کافی نیست! نیاز به ${price} سکه داری 🪙`);
+                return;
+            }
+            
+            if (price > 0) {
+                GAME.coins -= price;
+                updateCoinDisplay();
+                saveGame();
+                showToast(`کاراکتر جدید! 👌 ${name}`);
+            } else {
+                showToast(`✅ کاراکتر ${name} انتخاب شد!`);
+            }
+            
+            GAME.selectedChar = emoji;
+            GAME.charName = name;
+            character.textContent = emoji;
+            character.className = 'emoji-char';
+            saveGame();
+        }
+
+        // ============================================================
+        //  شروع / توقف بازی
+        // ============================================================
+        function startGame() {
+            if (GAME.gameRunning) return;
+            
+            loadGame();
+            GAME.gameRunning = true;
+            GAME.gamesPlayed++;
+            localStorage.setItem('iranGame_games', GAME.gamesPlayed);
+            updateStats();
+            
+            GAME.hunger = 100;
+            GAME.isDead = false;
+            GAME.hp = GAME.maxHp;
+            GAME.speed = GAME.baseSpeed + (GAME.level - 1) * 0.3;
+            GAME.charX = 50;
+            GAME.charY = 50;
+            GAME.cameraX = 0;
+            GAME.cameraY = 0;
+            character.textContent = GAME.selectedChar;
+            character.className = 'emoji-char';
+            character.style.opacity = '1';
+            
+            updateHungerBar();
+            updateCoinDisplay();
+            updateLevelDisplay();
+            updateHpDisplay();
+            updateGunStatus();
+            updateCamera();
+            
+            // Clear world
+            document.querySelectorAll('.interactable, .bullet, .enemy-bullet').forEach(el => el.remove());
+            GAME.enemies = [];
+            GAME.bosses = [];
+            GAME.bullets = [];
+            GAME.enemyBullets = [];
+
+            // Timers
+            GAME.hungerTimer = setInterval(() => {
+                if (GAME.isDead) return;
+                GAME.hunger = Math.max(0, GAME.hunger - 1);
+                updateHungerBar();
+                if (GAME.hunger <= 0) dieFromHunger();
+            }, 4000);
+
+            GAME.chestTimer = setInterval(() => { if (!GAME.isDead) spawnChest(); }, 50000);
+            GAME.marketTimer = setInterval(() => { if (!GAME.isDead) spawnMarket(); }, 20000);
+            GAME.enemyTimer = setInterval(() => { if (!GAME.isDead) spawnEnemy(); }, 15000);
+            
+            // Boss timers (2min, 4min, 8min)
+            GAME.bossTimer1 = setTimeout(() => { if (!GAME.isDead) spawnBoss(30, 1.5, '👾 باس ۱', 30); }, 120000);
+            GAME.bossTimer2 = setTimeout(() => { if (!GAME.isDead) spawnBoss(40, 2, '👾 باس ۲', 40); }, 240000);
+            GAME.bossTimer3 = setTimeout(() => { if (!GAME.isDead) spawnBoss(100, 3.5, '👑 باس بزرگ', 100); }, 480000);
+            
+            setTimeout(() => spawnChest(), 5000);
+            setTimeout(() => spawnMarket(), 3000);
+            setTimeout(() => spawnEnemy(), 2000);
+
+            // Enemy shooting timer
+            GAME.spawnTimer = setInterval(() => {
+                if (GAME.isDead) return;
+                GAME.enemies.forEach(e => enemyShoot(e));
+                GAME.bosses.forEach(b => enemyShoot(b));
+            }, 3000);
+
+            document.addEventListener('keydown', handleKeyDown);
+            document.addEventListener('keyup', handleKeyUp);
+            setupControls();
+            showToast('🎮 بازی شروع شد!');
+            
+            if (GAME.hasGun) {
+                shootBtn.style.display = 'flex';
+            }
+            
+            // Start game loop
+            if (GAME.animFrame) cancelAnimationFrame(GAME.animFrame);
+            gameLoop();
+        }
+
+        function stopGame() {
+            GAME.gameRunning = false;
+            clearInterval(GAME.hungerTimer);
+            clearInterval(GAME.chestTimer);
+            clearInterval(GAME.marketTimer);
+            clearInterval(GAME.enemyTimer);
+            clearInterval(GAME.spawnTimer);
+            clearInterval(GAME.moveInterval);
+            clearTimeout(GAME.bossTimer1);
+            clearTimeout(GAME.bossTimer2);
+            clearTimeout(GAME.bossTimer3);
+            document.removeEventListener('keydown', handleKeyDown);
+            document.removeEventListener('keyup', handleKeyUp);
+            keys = { left: false, right: false, up: false, down: false };
+            document.querySelectorAll('.interactable, .bullet, .enemy-bullet').forEach(el => el.remove());
+            shootBtn.style.display = 'none';
+            if (GAME.animFrame) cancelAnimationFrame(GAME.animFrame);
+            saveGame();
+        }
+
+        // ============================================================
+        //  کنترل‌ها
+        // ============================================================
+        let keys = { left: false, right: false, up: false, down: false };
+
+        function setupControls() {
+            const leftBtn = $('moveLeft');
+            const rightBtn = $('moveRight');
+            const upBtn = $('jumpBtn');
+            const downBtn = $('moveDown');
+
+            const startMove = (dir) => {
+                if (GAME.isDead || !GAME.gameRunning) return;
+                if (dir === 'up') { 
+                    // ⏫️ = پرش
+                    jumpCharacter(); 
+                    return; 
+                }
+                keys[dir] = true;
+                if (!GAME.moveInterval) {
+                    GAME.moveInterval = setInterval(() => {
+                        if (GAME.isDead || !GAME.gameRunning) return;
+                        if (keys.left) moveCharacter('left');
+                        if (keys.right) moveCharacter('right');
+                        if (keys.down) moveCharacter('down');
+                    }, 50);
+                }
+            };
+            const stopMove = (dir) => {
+                keys[dir] = false;
+                if (!keys.left && !keys.right && !keys.down) {
+                    clearInterval(GAME.moveInterval);
+                    GAME.moveInterval = null;
+                }
+            };
+
+            // دکمه ⏫️ = پرش
+            upBtn.addEventListener('mousedown', (e) => { e.preventDefault(); startMove('up'); });
+            upBtn.addEventListener('mouseup', (e) => { e.preventDefault(); });
+            upBtn.addEventListener('mouseleave', (e) => { e.preventDefault(); });
+            upBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startMove('up'); });
+            upBtn.addEventListener('touchend', (e) => { e.preventDefault(); });
+
+            // دکمه‌های حرکتی
+            [leftBtn, rightBtn, downBtn].forEach(btn => {
+                const dir = btn.id === 'moveLeft' ? 'left' :
+                            btn.id === 'moveRight' ? 'right' : 'down';
+                btn.addEventListener('mousedown', (e) => { e.preventDefault(); startMove(dir); });
+                btn.addEventListener('mouseup', (e) => { e.preventDefault(); stopMove(dir); });
+                btn.addEventListener('mouseleave', (e) => { e.preventDefault(); stopMove(dir); });
+                btn.addEventListener('touchstart', (e) => { e.preventDefault(); startMove(dir); });
+                btn.addEventListener('touchend', (e) => { e.preventDefault(); stopMove(dir); });
+                btn.addEventListener('touchcancel', (e) => { e.preventDefault(); stopMove(dir); });
+            });
+
+            // Shoot button
+            shootBtn.addEventListener('click', shoot);
+            shootBtn.addEventListener('touchstart', (e) => { e.preventDefault(); shoot(); });
+        }
+
+        function handleKeyDown(e) {
+            if (e.key === 'ArrowLeft') { keys.left = true; e.preventDefault(); }
+            if (e.key === 'ArrowRight') { keys.right = true; e.preventDefault(); }
+            if (e.key === 'ArrowUp') { e.preventDefault(); jumpCharacter(); }
+            if (e.key === 'ArrowDown') { keys.down = true; e.preventDefault(); }
+            if (e.key === ' ' || e.key === 'Space') { e.preventDefault(); shoot(); }
+            if (!GAME.moveInterval && (keys.left || keys.right || keys.down)) {
+                GAME.moveInterval = setInterval(() => {
+                    if (GAME.isDead || !GAME.gameRunning) return;
+                    if (keys.left) moveCharacter('left');
+                    if (keys.right) moveCharacter('right');
+                    if (keys.down) moveCharacter('down');
+                }, 50);
+            }
+        }
+
+        function handleKeyUp(e) {
+            if (e.key === 'ArrowLeft') { keys.left = false; e.preventDefault(); }
+            if (e.key === 'ArrowRight') { keys.right = false; e.preventDefault(); }
+            if (e.key === 'ArrowDown') { keys.down = false; e.preventDefault(); }
+            if (!keys.left && !keys.right && !keys.down) {
+                clearInterval(GAME.moveInterval);
+                GAME.moveInterval = null;
+            }
+        }
+
+        // ============================================================
+        //  حرکت کاراکتر و دوربین
+        // ============================================================
+        function moveCharacter(dir) {
+            if (GAME.isDead || GAME.isJumping) return;
+            const step = GAME.speed * 0.8;
+            
+            if (dir === 'left') GAME.charX = Math.max(2, GAME.charX - step);
+            else if (dir === 'right') GAME.charX = Math.min(98, GAME.charX + step);
+            else if (dir === 'down') GAME.charY = Math.max(2, GAME.charY - step);
+            
+            // موقعیت کاراکتر رو توی مپ بروز کن
+            character.style.left = GAME.charX + '%';
+            character.style.top = GAME.charY + '%';
+            
+            updateCamera();
+        }
+
+        function updateCamera() {
+            // دوربین طوری تنظیم میشه که کاراکتر وسط صفحه باشه
+            // مپ 300% هست، پس offset رو حساب می‌کنیم
+            const fieldW = gameField.clientWidth;
+            const fieldH = gameField.clientHeight;
+            
+            // موقعیت کاراکتر نسبت به کل مپ
+            const charWorldX = (GAME.charX / 100) * 300 - 100;
+            const charWorldY = (GAME.charY / 100) * 300 - 100;
+            
+            // مقدار offset برای وسط قرار گرفتن
+            const targetX = -charWorldX + 50;
+            const targetY = -charWorldY + 50;
+            
+            // محدود کردن دوربین به لبه‌های مپ
+            const maxX = 0;
+            const minX = -200;
+            const maxY = 0;
+            const minY = -200;
+            
+            GAME.cameraX = Math.max(minX, Math.min(maxX, targetX));
+            GAME.cameraY = Math.max(minY, Math.min(maxY, targetY));
+            
+            world.style.transform = `translate(${GAME.cameraX}%, ${GAME.cameraY}%)`;
+        }
+
+        // ============================================================
+        //  پرش قوسی
+        // ============================================================
+        function jumpCharacter() {
+            if (GAME.isJumping || GAME.isDead || !GAME.gameRunning) return;
+            GAME.isJumping = true;
+            let startY = GAME.charY;
+            let jumpHeight = 20;
+            let duration = 350;
+            let startTime = Date.now();
+            
+            function jumpFrame() {
+                let elapsed = Date.now() - startTime;
+                let progress = Math.min(elapsed / duration, 1);
+                let height = Math.sin(progress * Math.PI) * jumpHeight;
+                GAME.charY = startY + height;
+                character.style.top = GAME.charY + '%';
+                updateCamera();
+                if (progress < 1) {
+                    requestAnimationFrame(jumpFrame);
+                } else {
+                    GAME.charY = startY;
+                    character.style.top = GAME.charY + '%';
+                    updateCamera();
+                    GAME.isJumping = false;
+                }
+            }
+            jumpFrame();
+        }
+
+        // ============================================================
+        //  شلیک
+        // ============================================================
+        function shoot() {
+            if (!GAME.hasGun || GAME.isDead || !GAME.gameRunning) {
+                if (!GAME.hasGun) showToast('🔫 تفنگ نداری! از سوپرمارکت بخر!');
+                return;
+            }
+            
+            const bullet = document.createElement('div');
+            bullet.className = 'bullet';
+            bullet.textContent = '💥';
+            bullet.style.left = GAME.charX + '%';
+            bullet.style.top = GAME.charY + '%';
+            world.appendChild(bullet);
+            
+            // هدف‌گیری به نزدیک‌ترین دشمن
+            let nearest = null;
+            let nearDist = Infinity;
+            const allTargets = [...GAME.enemies, ...GAME.bosses];
+            allTargets.forEach(t => {
+                const dx = t.x - GAME.charX;
+                const dy = t.y - GAME.charY;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                if (dist < nearDist) {
+                    nearDist = dist;
+                    nearest = t;
+                }
+            });
+            
+            let dx = 0, dy = -1;
+            if (nearest) {
+                dx = nearest.x - GAME.charX;
+                dy = nearest.y - GAME.charY;
+                const len = Math.sqrt(dx*dx + dy*dy);
+                if (len > 0) { dx /= len; dy /= len; }
+            }
+            
+            GAME.bullets.push({
+                el: bullet,
+                x: GAME.charX,
+                y: GAME.charY,
+                speed: 6,
+                dir: { x: dx, y: dy }
+            });
+        }
+
+        // ============================================================
+        //  تیراندازی دشمنان
+        // ============================================================
+        function enemyShoot(enemy) {
+            if (GAME.isDead) return;
+            const dx = GAME.charX - enemy.x;
+            const dy = GAME.charY - enemy.y;
+            const len = Math.sqrt(dx*dx + dy*dy);
+            if (len > 0 && len < 150) {
+                const bullet = document.createElement('div');
+                bullet.className = 'enemy-bullet';
+                bullet.textContent = '🔴';
+                bullet.style.left = enemy.x + '%';
+                bullet.style.top = enemy.y + '%';
+                world.appendChild(bullet);
+                GAME.enemyBullets.push({
+                    el: bullet,
+                    x: enemy.x,
+                    y: enemy.y,
+                    speed: 2.5,
+                    dir: { x: dx/len, y: dy/len }
+                });
+            }
+        }
+
+        // ============================================================
+        //  حلقه بازی (هر فریم)
+        // ============================================================
+        function gameLoop() {
+            if (!GAME.gameRunning) {
+                GAME.animFrame = requestAnimationFrame(gameLoop);
+                return;
+            }
+            
+            // آپدیت گلوله‌های خودی
+            GAME.bullets.forEach((b, i) => {
+                b.x += b.dir.x * b.speed;
+                b.y += b.dir.y * b.speed;
+                b.el.style.left = b.x + '%';
+                b.el.style.top = b.y + '%';
+                
+                let hit = false;
+                [...GAME.enemies, ...GAME.bosses].forEach(enemy => {
+                    if (Math.abs(b.x - enemy.x) < 2.5 && Math.abs(b.y - enemy.y) < 2.5) {
+                        enemy.hp--;
+                        if (enemy.hp <= 0) {
+                            const coins = enemy.isBoss ? 50 : 10;
+                            GAME.coins += coins;
+                            GAME.totalCoinsEarned += coins;
+                            updateCoinDisplay();
+                            showToast(`💀 ${enemy.name || 'دشمن'} نابود شد! +${coins} سکه`);
+                            enemy.el.remove();
+                            if (enemy.isBoss) {
+                                const idx = GAME.bosses.indexOf(enemy);
+                                if (idx > -1) GAME.bosses.splice(idx, 1);
+                            } else {
+                                const idx = GAME.enemies.indexOf(enemy);
+                                if (idx > -1) GAME.enemies.splice(idx, 1);
+                            }
+                            checkLevelUp();
+                            saveGame();
+                        } else {
+                            const hpSpan = enemy.el.querySelector('.hp');
+                            if (hpSpan) hpSpan.textContent = `❤️ ${enemy.hp}`;
+                        }
+                        hit = true;
+                    }
+                });
+                
+                if (hit || b.x < -5 || b.x > 105 || b.y < -5 || b.y > 105) {
+                    b.el.remove();
+                    GAME.bullets.splice(i, 1);
+                }
+            });
+            
+            // آپدیت گلوله‌های دشمن
+            GAME.enemyBullets.forEach((b, i) => {
+                b.x += b.dir.x * b.speed;
+                b.y += b.dir.y * b.speed;
+                b.el.style.left = b.x + '%';
+                b.el.style.top = b.y + '%';
+                
+                // برخورد با بازیکن
+                if (Math.abs(b.x - GAME.charX) < 2.5 && Math.abs(b.y - GAME.charY) < 2.5) {
+                    GAME.hp--;
+                    updateHpDisplay();
+                    b.el.remove();
+                    GAME.enemyBullets.splice(i, 1);
+                    saveGame();
+                    if (GAME.hp <= 0) {
+                        showToast('💀 شما مردید!');
+                        GAME.isDead = true;
+                        character.style.opacity = '0.3';
+                        setTimeout(() => {
+                            if (GAME.gameRunning) {
+                                GAME.hp = GAME.maxHp;
+                                GAME.isDead = false;
+                                character.style.opacity = '1';
+                                updateHpDisplay();
+                                showToast('🔄 دوباره زنده شدی!');
+                            }
+                        }, 3000);
+                    }
+                    return;
+                }
+                
+                if (b.x < -5 || b.x > 105 || b.y < -5 || b.y > 105) {
+                    b.el.remove();
+                    GAME.enemyBullets.splice(i, 1);
+                }
+            });
+            
+            // حرکت دشمن‌ها (تصادفی)
+            GAME.enemies.forEach(enemy => {
+                enemy.x += (Math.random() - 0.5) * 0.4;
+                enemy.y += (Math.random() - 0.5) * 0.4;
+                enemy.x = Math.max(3, Math.min(97, enemy.x));
+                enemy.y = Math.max(3, Math.min(97, enemy.y));
+                enemy.el.style.left = enemy.x + '%';
+                enemy.el.style.top = enemy.y + '%';
+            });
+            
+            // حرکت باس‌ها (سریع‌تر)
+            GAME.bosses.forEach(boss => {
+                boss.x += (Math.random() - 0.5) * boss.speed * 0.4;
+                boss.y += (Math.random() - 0.5) * boss.speed * 0.4;
+                boss.x = Math.max(5, Math.min(95, boss.x));
+                boss.y = Math.max(5, Math.min(95, boss.y));
+                boss.el.style.left = boss.x + '%';
+                boss.el.style.top = boss.y + '%';
+            });
+            
+            GAME.animFrame = requestAnimationFrame(gameLoop);
+        }
+
+        // ============================================================
+        //  نوار گرسنگی و سکه
+        // ============================================================
+        function updateHungerBar() {
+            hungerFill.style.width = GAME.hunger + '%';
+            if (GAME.hunger < 20) hungerFill.style.background = 'linear-gradient(90deg, #e74c3c, #c0392b)';
+            else if (GAME.hunger < 50) hungerFill.style.background = 'linear-gradient(90deg, #f39c12, #e67e22)';
+            else hungerFill.style.background = 'linear-gradient(90deg, #2ecc71, #27ae60)';
+        }
+
+        function updateCoinDisplay() {
+            coinDisplay.textContent = `🪙 ${GAME.coins}`;
+        }
+
+        function updateLevelDisplay() {
+            levelDisplay.textContent = `📊 ${GAME.level}`;
+        }
+
+        function updateHpDisplay() {
+            hpDisplay.textContent = `❤️ ${GAME.hp}`;
+            hpDisplay.style.borderColor = GAME.hp < 5 ? '#ff0000' : '#ff6b6b';
+        }
+
+        function updateGunStatus() {
+            if (GAME.hasGun) {
+                gunStatus.textContent = '🔫 دارم';
+                gunStatus.className = 'active';
+                gunIcon.style.display = 'block';
+                shootBtn.style.display = 'flex';
+            } else {
+                gunStatus.textContent = '🔫 ندارم';
+                gunStatus.className = '';
+                gunIcon.style.display = 'none';
+                shootBtn.style.display = 'none';
+            }
+        }
+
+        // ============================================================
+        //  سیستم سطح‌بندی
+        // ============================================================
+        function checkLevelUp() {
+            let newLevel = Math.floor(GAME.coins / GAME.levelThreshold) + 1;
+            if (newLevel > GAME.level) {
+                GAME.level = newLevel;
+                GAME.speed = GAME.baseSpeed + (GAME.level - 1) * 0.3;
+                showToast(`🎉 سطح ${GAME.level}!`);
+                updateLevelDisplay();
+                saveGame();
+            }
+        }
+
+        // ============================================================
+        //  مرگ در اثر گرسنگی
+        // ============================================================
+        function dieFromHunger() {
+            if (GAME.isDead) return;
+            GAME.isDead = true;
+            GAME.coins = Math.max(0, GAME.coins - 20);
+            updateCoinDisplay();
+            showToast('💀 از گرسنگی مردی! ۲۰ سکه از دست دادی!');
+            character.style.opacity = '0.3';
+            setTimeout(() => {
+                if (GAME.gameRunning) {
+                    GAME.hunger = 80;
+                    GAME.isDead = false;
+                    character.style.opacity = '1';
+                    updateHungerBar();
+                    showToast('🔄 دوباره زنده شدی!');
+                }
+            }, 3000);
+            saveGame();
+        }
+
+        // ============================================================
+        //  صندوق
+        // ============================================================
+        function spawnChest() {
+            if (GAME.isDead || GAME.chestCooldown) return;
+            const el = document.createElement('div');
+            el.className = 'interactable';
+            el.innerHTML = `📦<span class="label">صندوق</span>`;
+            const x = 5 + Math.random() * 85;
+            const y = 5 + Math.random() * 85;
+            el.style.left = x + '%';
+            el.style.top = y + '%';
+            el.dataset.type = 'chest';
+
+            el.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (GAME.chestCooldown || GAME.isDead) return;
+                GAME.chestCooldown = true;
+                const coins = Math.floor(Math.random() * 120) + 30;
+                GAME.coins += coins;
+                GAME.totalCoinsEarned += coins;
+                updateCoinDisplay();
+                checkLevelUp();
+                showToast(`🎁 صندوق! ${coins} سکه گرفتی!`);
+                this.remove();
+                setTimeout(() => { GAME.chestCooldown = false; }, 2000);
+                saveGame();
+            });
+
+            world.appendChild(el);
+            setTimeout(() => {
+                if (el.parentNode) {
+                    el.remove();
+                    GAME.chestCooldown = false;
+                }
+            }, 15000);
+        }
+
+        // ============================================================
+        //  سوپرمارکت
+        // ============================================================
+        function spawnMarket() {
+            if (GAME.isDead || GAME.marketCooldown) return;
+            const el = document.createElement('div');
+            el.className = 'interactable supermarket';
+            const x = 5 + Math.random() * 85;
+            const y = 5 + Math.random() * 85;
+            el.style.left = x + '%';
+            el.style.top = y + '%';
+            el.innerHTML = `
+                🏪<span class="label">سوپرمارکت</span>
+                <div class="items">
+                    <button data-price="20" data-heal="10">🍟 چیپس ۲۰</button>
+                    <button data-price="40" data-heal="40">🍦 بستنی ۴۰</button>
+                    <button data-price="100" data-heal="80">🥩 کباب ۱۰۰</button>
+                    <button data-price="550" data-gun="true">🔫 تفنگ ۵۵۰</button>
+                </div>
+            `;
+            el.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const price = parseInt(btn.dataset.price);
+                    const heal = parseInt(btn.dataset.heal);
+                    const gun = btn.dataset.gun === 'true';
+                    
+                    if (GAME.coins < price) {
+                        showToast(`سکه کافی نیست! ${price} سکه نیازه 🪙`);
+                        return;
+                    }
+                    
+                    GAME.coins -= price;
+                    updateCoinDisplay();
+                    
+                    if (gun) {
+                        GAME.hasGun = true;
+                        updateGunStatus();
+                        showToast('🔫 تفنگ خریداری شد!');
+                    } else {
+                        GAME.hunger = Math.min(100, GAME.hunger + heal);
+                        updateHungerBar();
+                        showToast(`🍽️ خرید شد! گرسنگی ${heal}٪ پر شد!`);
+                    }
+                    
+                    el.remove();
+                    GAME.marketCooldown = true;
+                    setTimeout(() => { GAME.marketCooldown = false; }, 3000);
+                    saveGame();
+                });
+            });
+            world.appendChild(el);
+            setTimeout(() => { if (el.parentNode) el.remove(); }, 20000);
+        }
+
+        // ============================================================
+        //  دشمن
+        // ============================================================
+        function spawnEnemy() {
+            if (GAME.isDead) return;
+            const enemy = document.createElement('div');
+            enemy.className = 'interactable enemy';
+            enemy.innerHTML = `👾<span class="label">دشمن</span><span class="hp">❤️ 5</span>`;
+            const x = 3 + Math.random() * 90;
+            const y = 3 + Math.random() * 90;
+            enemy.style.left = x + '%';
+            enemy.style.top = y + '%';
+            enemy.dataset.type = 'enemy';
+            
+            GAME.enemies.push({
+                el: enemy,
+                x: x,
+                y: y,
+                hp: 5,
+                maxHp: 5,
+                isBoss: false
+            });
+            
+            world.appendChild(enemy);
+        }
+
+        // ============================================================
+        //  باس
+        // ============================================================
+        function spawnBoss(hp, speed, name, maxHp) {
+            if (GAME.isDead) return;
+            const boss = document.createElement('div');
+            boss.className = 'interactable boss';
+            boss.innerHTML = `${name}<span class="label">${name}</span><span class="hp">❤️ ${hp}</span>`;
+            const x = 10 + Math.random() * 70;
+            const y = 10 + Math.random() * 70;
+            boss.style.left = x + '%';
+            boss.style.top = y + '%';
+            boss.dataset.type = 'boss';
+            
+            GAME.bosses.push({
+                el: boss,
+                x: x,
+                y: y,
+                hp: hp,
+                maxHp: maxHp,
+                speed: speed,
+                isBoss: true,
+                name: name
+            });
+            
+            world.appendChild(boss);
+            showToast(`👾 ${name} ظاهر شد!`);
+        }
+
+        // ============================================================
+        //  Toast
+        // ============================================================
+        let toastTimeout = null;
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // ============================================================
+        //  راه‌اندازی
+        // ============================================================
+        loadGame();
+        showPage('menu');
+        
+        document.addEventListener('touchmove', (e) => {
+            if (e.target.closest('#controls') || e.target.closest('#shootBtn')) e.preventDefault();
+        }, { passive: false });
+
+        console.log('🎮 ایران گیم - نسخه شوتر! ❤️‍🔥');
+    </script>
+</body>
+  </html>
